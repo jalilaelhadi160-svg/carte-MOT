@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carte MOT interactive — Théorie de la Communication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F1E6; --ink:#2B2420; --soft:#5A5148; --gold:#C08A2E;
+    --lS:#C0392B; --lC:#2C3E50; --lP:#8E44AD; --lR:#1E8449; --lI:#E67E22;
+    --rhet:#B5651D; --tran:#33587A; --regu:#2C6E7F; --inte:#6E3FA3; --coop:#2E7D5B; --conn:#0E7C86;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Work Sans',sans-serif;color:var(--ink);background:var(--paper);padding:22px 16px 50px;}
+  .wrap{max-width:1280px;margin:0 auto;}
+  header{text-align:center;margin-bottom:14px;}
+  .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);}
+  h1{font-size:clamp(1.4rem,3vw,2rem);font-weight:800;margin-top:4px;}
+  h1 em{color:var(--gold);font-style:italic;}
+  .sub{font-size:.86rem;color:var(--soft);margin-top:4px;}
+
+  /* legend + filter */
+  .legend{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center;
+    background:#fff;border:1px solid #0001;border-radius:12px;padding:12px 16px;margin:16px auto;max-width:1000px;box-shadow:0 2px 8px #0000000f;}
+  .legend .grp{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .legend .sep{width:1px;height:26px;background:#0002;}
+  .shape-key{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--soft);font-weight:600;}
+  .filter-key{display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;cursor:pointer;
+    padding:4px 9px;border-radius:999px;border:2px solid transparent;user-select:none;transition:.12s;}
+  .filter-key .dot{width:13px;height:13px;border-radius:50%;display:inline-block;color:#fff;font-size:.6rem;font-weight:800;text-align:center;line-height:13px;}
+  .filter-key.off{opacity:.35;}
+  .lbl-note{font-size:.72rem;color:var(--soft);}
+
+  .board{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;}
+  .left{flex:0 0 320px;}
+  .right{flex:1 1 560px;min-width:320px;background:#fff;border:1px solid #0001;border-radius:14px;
+    box-shadow:0 3px 12px #0000000f;padding:10px;position:relative;}
+  .right .hdr{display:flex;align-items:center;gap:10px;padding:6px 8px 10px;}
+  .right .hdr .chip{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#fff;padding:3px 9px;border-radius:999px;}
+  .right .hdr h2{font-size:1.05rem;font-weight:800;}
+  .right .hdr .meta{font-size:.78rem;font-style:italic;color:var(--soft);}
+  .hint{font-size:.78rem;color:var(--soft);text-align:center;padding:8px;}
+
+  svg{width:100%;height:auto;display:block;}
+  .node-shape{cursor:default;transition:.12s;}
+  .p-btn{cursor:pointer;}
+  .p-btn:hover .pshape{filter:brightness(1.08);}
+  text{font-family:'Work Sans',sans-serif;}
+  .link.off{opacity:.08;}
+  .llabel.off{opacity:.08;}
+  footer{text-align:center;margin-top:26px;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);opacity:.7;}
+  @media(max-width:760px){.left{flex:1 1 100%;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Master Pédagogie des Sciences Infirmières · Stratégie de Communication</div>
+    <h1>Carte conceptuelle <em>MOT</em> — Théorie de la communication</h1>
+    <div class="sub">Modélisation par Objets Typés · cliquez un paradigme pour explorer son modèle · filtrez par type de lien</div>
+  </header>
+
+  <div class="legend">
+    <div class="grp">
+      <span class="shape-key"><svg width="26" height="18"><rect x="1" y="1" width="24" height="16" fill="#fff" stroke="#2B2420" stroke-width="1.5"/></svg>Concept</span>
+      <span class="shape-key"><svg width="26" height="18"><rect x="1" y="1" width="24" height="16" rx="7" fill="#eee" stroke="#2B2420" stroke-width="1.5"/></svg>Procédure</span>
+      <span class="shape-key"><svg width="28" height="18"><polygon points="6,1 22,1 27,9 22,17 6,17 1,9" fill="#f3e6c6" stroke="#2B2420" stroke-width="1.5"/></svg>Principe</span>
+      <span class="shape-key"><svg width="26" height="18"><path d="M1,1 H18 L25,8 V17 H1 Z" fill="#fff7e6" stroke="#2B2420" stroke-width="1.5"/></svg>Fait/Exemple</span>
+    </div>
+    <div class="sep"></div>
+    <div class="grp" id="filters">
+      <span class="lbl-note">Liens :</span>
+      <span class="filter-key" data-t="S"><span class="dot" style="background:var(--lS)">S</span>spécialisation</span>
+      <span class="filter-key" data-t="C"><span class="dot" style="background:var(--lC)">C</span>composition</span>
+      <span class="filter-key" data-t="P"><span class="dot" style="background:var(--lP)">P</span>précédence</span>
+      <span class="filter-key" data-t="R"><span class="dot" style="background:var(--lR)">R</span>régulation</span>
+      <span class="filter-key" data-t="I"><span class="dot" style="background:var(--lI)">I</span>instanciation</span>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="left">
+      <svg id="overview" viewBox="0 0 340 600"></svg>
+    </div>
+    <div class="right">
+      <div class="hdr" id="rhdr"></div>
+      <svg id="detail" viewBox="0 0 640 500"></svg>
+      <div class="hint" id="hint">👆 Cliquez un paradigme à gauche pour afficher son modèle MOT détaillé.</div>
+    </div>
+  </div>
+
+  <footer>Carte MOT interactive — Master Pédagogie des Sciences de la Santé · ISPITS · Béni Mellal</footer>
+</div>
+
+<script>
+const LC = {S:'#C0392B',C:'#2C3E50',P:'#8E44AD',R:'#1E8449',I:'#E67E22'};
+const PC = {rhet:'#B5651D',tran:'#33587A',regu:'#2C6E7F',inte:'#6E3FA3',coop:'#2E7D5B',conn:'#0E7C86'};
+
+/* ---------- shape drawing helpers ---------- */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function textLines(cx,y0,lines,fs,color,weight){
+  const lh=fs*1.18; let t='';
+  lines.forEach((ln,i)=>{ t+=`<text x="${cx}" y="${y0+i*lh}" text-anchor="middle" font-size="${fs}" font-weight="${weight||500}" fill="${color}">${esc(ln)}</text>`; });
+  return t;
+}
+function nodeH(lines,fs){return Math.max(38, lines.length*fs*1.18 + 16);}
+function drawNode(n){
+  const {x,y,w,h,type,lines,color}=n;
+  const fs = n.fs||10.5;
+  const ty = y + h/2 - (lines.length-1)*fs*1.18/2 + fs*0.35;
+  let shape='';
+  const fill = n.fill||'#ffffff';
+  if(type==='concept') shape=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${color}" stroke-width="1.6"/>`;
+  else if(type==='procedure') shape=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${color}" stroke-width="1.6"/>`;
+  else if(type==='principe'){const o=9;shape=`<polygon points="${x+o},${y} ${x+w-o},${y} ${x+w},${y+h/2} ${x+w-o},${y+h} ${x+o},${y+h} ${x},${y+h/2}" fill="${fill}" stroke="${color}" stroke-width="1.6"/>`;}
+  else if(type==='fait'){const f=12;shape=`<path d="M${x},${y} H${x+w-f} L${x+w},${y+f} V${y+h} H${x} Z" fill="${fill}" stroke="${color}" stroke-width="1.6"/><path d="M${x+w-f},${y} V${y+f} H${x+w}" fill="none" stroke="${color}" stroke-width="1.2"/>`;}
+  return `<g class="node-shape">${shape}${textLines(x+w/2,ty,lines,fs,'#2B2420',type==='concept'?600:500)}</g>`;
+}
+/* link with letter label */
+function drawLink(a,b,type,fromSide,toSide){
+  const src=anchor(a,fromSide), tgt=anchor(b,toSide);
+  const mx=(src.x+tgt.x)/2, my=(src.y+tgt.y)/2;
+  const c=LC[type];
+  const path=`<path class="link t-${type}" d="M${src.x},${src.y} C ${mx},${src.y} ${mx},${tgt.y} ${tgt.x},${tgt.y}" fill="none" stroke="${c}" stroke-width="1.7" marker-end="url(#ar* )"/>`.replace('ar* ','arr-'+type);
+  const lab=`<g class="llabel t-${type}"><circle cx="${mx}" cy="${my}" r="8.5" fill="#fff" stroke="${c}" stroke-width="1.4"/><text x="${mx}" y="${my+3.4}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${c}">${type}</text></g>`;
+  return path+lab;
+}
+function anchor(n,side){
+  if(side==='r') return {x:n.x+n.w, y:n.y+n.h/2};
+  if(side==='l') return {x:n.x, y:n.y+n.h/2};
+  if(side==='t') return {x:n.x+n.w/2, y:n.y};
+  if(side==='b') return {x:n.x+n.w/2, y:n.y+n.h};
+  return {x:n.x+n.w/2,y:n.y+n.h/2};
+}
+function markers(){
+  return Object.keys(LC).map(t=>`<marker id="arr-${t}" markerWidth="8" markerHeight="8" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="${LC[t]}"/></marker>`).join('');
+}
+
+/* ---------- paradigm sub-models ---------- */
+const MODELS = {
+ rhet:{name:'RHÉTORIQUE', meta:'« L\'art du bien parler » — Aristote, Socrate',
+   principe:['La rhétorique est l\'art de la','persuasion (Aristote) — sans','manipuler par le mensonge'],
+   procedure:null,
+   concepts:[
+     {lines:['Triangle de la persuasion'], link:'C', children:[{lines:['LOGOS (logique)'],link:'C'},{lines:['ETHOS (crédibilité)'],link:'C'},{lines:['PATHOS (émotion)'],link:'C'}]},
+     {lines:['Vision unidirectionnelle','(orateur actif / public passif)'], link:'C'}
+   ],
+   exemple:['Maïeutique de Socrate : faire','accoucher la vérité par le questionnement']},
+
+ tran:{name:'TRANSMISSION', meta:'Modèle de Shannon & Weaver (1949)',
+   principe:['La communication est un','transfert linéaire d\'information','(Shannon & Weaver, 1949)'],
+   procedure:['Coder → transmettre → décoder'],
+   concepts:[
+     {lines:['Chaîne de transmission'], link:'C', children:[{lines:['Émetteur'],link:'C'},{lines:['Canal'],link:'C'},{lines:['Bruit'],link:'C'},{lines:['Récepteur'],link:'C'},{lines:['Destinataire'],link:'C'}]},
+     {lines:['Communication','linéaire et unidirectionnelle'], link:'C'}
+   ],
+   exemple:['Le cours magistral (prof = source,','air = canal, bavardages = bruit)']},
+
+ regu:{name:'RÉGULATION', meta:'La cybernétique — Norbert Wiener (1948)',
+   principe:['Un système survit s\'il se régule','par feedback : homéostasie','contre l\'entropie (Wiener, 1948)'],
+   procedure:['Cycle : Action → Effet → Mesure','→ Comparaison → Correction'],
+   concepts:[
+     {lines:['Feedback (rétroaction)'], link:'C', children:[{lines:['Feedback négatif','(stabilise)'],link:'S'},{lines:['Feedback positif','(amplifie)'],link:'S'}]},
+     {lines:['Homéostasie'], link:'C'},
+     {lines:['Communication','circulaire et adaptative'], link:'C'}
+   ],
+   exemple:['Prothèses bioniques : rétroaction','sensorielle EMG en temps réel']},
+
+ inte:{name:'INTERACTION', meta:'École de Palo Alto — Watzlawick',
+   principe:['Axiome : « On ne peut pas','ne pas communiquer »','(Watzlawick, Palo Alto)'],
+   procedure:['Modèle de l\'orchestre de jazz','(performance collective, sans chef)'],
+   concepts:[
+     {lines:['Circularité'], link:'C'},
+     {lines:['Communication non-verbale'], link:'C'},
+     {lines:['Contexte / relation'], link:'C'}
+   ],
+   exemple:['Couple en conflit : le silence =','agression → boucle de rejet']},
+
+ coop:{name:'COOPÉRATION', meta:'Théorie de Grice — le contrat conversationnel',
+   principe:['Principe de coopération','conversationnelle (Grice)'],
+   procedure:null,
+   concepts:[
+     {lines:['Maximes conversationnelles'], link:'C', children:[{lines:['Quantité'],link:'C'},{lines:['Qualité'],link:'C'},{lines:['Relation'],link:'C'},{lines:['Manière'],link:'C'}]},
+     {lines:['Implicature (sens caché)'], link:'C'}
+   ],
+   exemple:['« Votre présentation était… colorée »','→ compliment ou critique voilée']},
+
+ conn:{name:'CONNEXION', meta:'Ère numérique — Alvin Toffler (1980)',
+   principe:['La communication est une mise','en réseau continue ; l\'utilisateur','est « prosumer » (Toffler, 1980)'],
+   procedure:null,
+   concepts:[
+     {lines:['Prosumer','(producteur + consommateur)'], link:'C'},
+     {lines:['Réseau / communication','algorithmique'], link:'C'},
+     {lines:['Identité numérique / engagement'], link:'C'},
+     {lines:['Émetteur et récepteur','s\'effacent dans le flux'], link:'C'}
+   ],
+   exemple:['Réseaux sociaux : communiquer','= exister dans le réseau']}
+};
+
+/* ---------- render a paradigm detail model ---------- */
+function renderDetail(key){
+  const m=MODELS[key], color=PC[key];
+  const AX=250, AW=196, BX=478, BW=150, gap=20, fs=10;
+  let nodes=[], links=[], y=16;
+
+  // column A satellites in order: principe, procedure?, concepts..., exemple
+  const colA=[];
+  colA.push({type:'principe', lines:m.principe, link:'R', dir:'toP'});
+  if(m.procedure) colA.push({type:'procedure', lines:m.procedure, link:'C'});
+  m.concepts.forEach(c=>colA.push({type:'concept', lines:c.lines, link:c.link, children:c.children}));
+  colA.push({type:'fait', lines:m.exemple, link:'I', dir:'toP'});
+
+  colA.forEach(item=>{
+    const h=nodeH(item.lines,fs);
+    let blockH=h;
+    if(item.children){
+      const chH=item.children.map(ch=>nodeH(ch.lines,fs));
+      const totalCh=chH.reduce((a,b)=>a+b,0)+(item.children.length-1)*12;
+      blockH=Math.max(h,totalCh);
+    }
+    const ny=y+(blockH-h)/2;
+    const node={x:AX,y:ny,w:AW,h,type:item.type,lines:item.lines,color,fill:tint(color,item.type)};
+    nodes.push(node); item._node=node;
+    if(item.children){
+      const chH=item.children.map(ch=>nodeH(ch.lines,fs));
+      const totalCh=chH.reduce((a,b)=>a+b,0)+(item.children.length-1)*12;
+      let cy=y+(blockH-totalCh)/2;
+      item.children.forEach((ch,i)=>{
+        const chn={x:BX,y:cy,w:BW,h:chH[i],type:'concept',lines:ch.lines,color,fill:'#fff'};
+        nodes.push(chn); ch._node=chn; ch._parent=node;
+        cy+=chH[i]+12;
+      });
+    }
+    y+=blockH+gap;
+  });
+
+  const totalH=y;
+  // P node centered vertically
+  const PH=70, PW=176, PX=18, PY=totalH/2-PH/2;
+  const pnode={x:PX,y:PY,w:PW,h:PH,type:'concept',lines:['Communication','comme '+m.name],color,fill:color,textWhite:true};
+  nodes.unshift(pnode);
+
+  // build links
+  colA.forEach(item=>{
+    if(item.dir==='toP'){ links.push({a:item._node,b:pnode,t:item.link,fs:'l',ts:'r'}); }
+    else { links.push({a:pnode,b:item._node,t:item.link,fs:'r',ts:'l'}); }
+    if(item.children){ item.children.forEach(ch=>links.push({a:item._node,b:ch._node,t:ch.link,fs:'r',ts:'l'})); }
+  });
+
+  // svg
+  const vbW=640, vbH=Math.max(360,totalH+20);
+  const svg=document.getElementById('detail');
+  svg.setAttribute('viewBox',`0 0 ${vbW} ${vbH}`);
+  let out=`<defs>${markers()}</defs>`;
+  links.forEach(l=>{ out+=drawLinkNodes(l); });
+  nodes.forEach(n=>{
+    if(n.textWhite){
+      const ty=n.y+n.h/2-(n.lines.length-1)*11*1.18/2+11*0.35;
+      out+=`<g><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="4" fill="${n.color}" stroke="${n.color}"/>${n.lines.map((ln,i)=>`<text x="${n.x+n.w/2}" y="${ty+i*11*1.18}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc(ln)}</text>`).join('')}</g>`;
+    } else out+=drawNode(n);
+  });
+  svg.innerHTML=out;
+
+  // header
+  const hdr=document.getElementById('rhdr');
+  hdr.innerHTML=`<span class="chip" style="background:${color}">${m.name}</span><div><h2>Communication comme ${m.name.charAt(0)+m.name.slice(1).toLowerCase()}</h2><div class="meta">${esc(m.meta)}</div></div>`;
+  document.getElementById('hint').style.display='none';
+  applyFilter();
+}
+function drawLinkNodes(l){return drawLink(l.a,l.b,l.t,l.fs,l.ts);}
+function tint(hex,type){
+  if(type==='principe') return hex+'22';
+  if(type==='procedure') return hex+'1a';
+  if(type==='fait') return '#FFF9EC';
+  return '#ffffff';
+}
+
+/* ---------- overview (left) ---------- */
+function renderOverview(){
+  const svg=document.getElementById('overview');
+  const order=['rhet','tran','regu','inte','coop','conn'];
+  const CX=18,CY=270,CW=150,CH=64;
+  const comm={x:CX,y:CY,w:CW,h:CH};
+  const px=200,pw=132,ph=48;
+  const ys=[16,110,204,298,392,486];
+  let out=`<defs>${markers()}</defs>`;
+  // S links + P chain
+  const pnodes=order.map((k,i)=>({x:px,y:ys[i],w:pw,h:ph,k}));
+  pnodes.forEach(p=>{ out+=drawLink(comm,p,'S','r','l'); });
+  for(let i=0;i<pnodes.length-1;i++){ out+=drawLink(pnodes[i],pnodes[i+1],'P','b','t'); }
+  // comm node
+  out+=`<g><rect x="${comm.x}" y="${comm.y}" width="${comm.w}" height="${comm.h}" rx="5" fill="#2B2420"/><text x="${comm.x+comm.w/2}" y="${comm.y+comm.h/2-3}" text-anchor="middle" font-size="13" font-weight="800" fill="#F6F1E6">COMMUNI-</text><text x="${comm.x+comm.w/2}" y="${comm.y+comm.h/2+13}" text-anchor="middle" font-size="13" font-weight="800" fill="#F6F1E6">CATION</text></g>`;
+  // paradigm buttons
+  pnodes.forEach(p=>{
+    const c=PC[p.k], nm=MODELS[p.k].name;
+    out+=`<g class="p-btn" onclick="select('${p.k}')"><rect class="pshape" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${c}"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2-4}" text-anchor="middle" font-size="8" font-weight="600" fill="#fff">Communication comme</text><text x="${p.x+p.w/2}" y="${p.y+p.h/2+11}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${nm}</text><rect class="ring" x="${p.x-3}" y="${p.y-3}" width="${p.w+6}" height="${p.h+6}" rx="8" fill="none" stroke="#2B2420" stroke-width="0" data-k="${p.k}"/></g>`;
+  });
+  svg.innerHTML=out;
+}
+function select(k){
+  document.querySelectorAll('#overview .ring').forEach(r=>r.setAttribute('stroke-width', r.getAttribute('data-k')===k?'2.5':'0'));
+  renderDetail(k);
+}
+
+/* ---------- filter ---------- */
+const active={S:true,C:true,P:true,R:true,I:true};
+function applyFilter(){
+  document.querySelectorAll('.link,.llabel').forEach(el=>{
+    const t=[...el.classList].find(c=>c.startsWith('t-'));
+    if(!t) return; const type=t.slice(2);
+    el.classList.toggle('off', !active[type]);
+  });
+}
+document.querySelectorAll('.filter-key').forEach(f=>{
+  f.onclick=()=>{ const t=f.dataset.t; active[t]=!active[t]; f.classList.toggle('off',!active[t]); applyFilter(); };
+});
+
+renderOverview();
+select('rhet');
+
+</script>
+</body>
+</html>
